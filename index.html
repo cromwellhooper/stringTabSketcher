@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#121417">
+<link rel="manifest" href="manifest.json">
 <title>String Tab Sketcher</title>
 <style>
   :root {
@@ -180,20 +182,22 @@
   </div>
 </footer>
 
-	<script src="./theory.js"></script>
-	<script src="./state.js"></script>
-	<script src="./midi.js"></script>
-	<script src="./audio.js"></script>
-	<script src="./ui.js"></script>
+<script src="./theory.js"></script>
+<script src="./state.js"></script>
+<script src="./midi.js"></script>
+<script src="./audio.js"></script>
+<script src="./ui.js"></script>
 
-	<script>
-	  if (!window.TabApp || !window.TabApp.ui) {
-		document.getElementById("meta-summary").innerHTML =
-		  "<strong style='color:#f0883e'>Scripts blocked by mobile file viewer.</strong> Open via <code>file:///sdcard/.../index.html</code> in your browser address bar so all 6 files can load.";
-	  }
-	</script>
+<script>
+  if (!window.TabApp || !window.TabApp.ui) {
+    document.getElementById("meta-summary").innerHTML =
+      "<strong style='color:#f0883e'>Scripts blocked by mobile file viewer.</strong> Open via <code>file:///sdcard/.../index.html</code> in your browser address bar so all 6 files can load.";
+  }
 
-
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("./sw.js");
+  }
+</script>
 
 </body>
 </html>
