@@ -1,4 +1,4 @@
-const CACHE_NAME = "tab-sketcher-v0.0.2";
+const CACHE_NAME = "tab-sketcher-v0.0.3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,12 +6,21 @@ const ASSETS = [
   "./state.js",
   "./midi.js",
   "./audio.js",
-  "./ui.js",
-  "./quickstart.html"
+  "./ui.js"
 ];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)));
+  e.waitUntil(
+    caches.open(CACHE_NAME).then(async cache => {
+      for (const url of ASSETS) {
+        try {
+          await cache.add(url);
+        } catch (err) {
+          console.warn("Skipped caching:", url, err);
+        }
+      }
+    })
+  );
   self.skipWaiting();
 });
 
@@ -26,6 +35,8 @@ self.addEventListener("activate", e => {
 
 self.addEventListener("fetch", e => {
   e.respondWith(
-    caches.match(e.request).then(cached => cached || fetch(e.request))
+    caches.match(e.request, { ignoreSearch: true }).then(cached => {
+      return cached || fetch(e.request);
+    })
   );
 });
