@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>String Tab Sketcher</title>
+<style>
+  :root {
+    --bg: #121417; --panel: #1c2026; --border: #2e343d; --text: #e6edf3;
+    --muted: #8b949e; --accent: #f0883e; --scale-note: #238636; --root-note: #da3633;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+  }
+  header {
+    background: var(--panel); padding: 8px 12px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .meta { font-size: 0.78rem; color: var(--muted); line-height: 1.35; }
+  .meta strong { color: var(--text); }
+  .actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  button, select {
+    background: #282e37; color: var(--text); border: 1px solid var(--border);
+    padding: 6px 9px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+  }
+  button:disabled { opacity: 0.4; cursor: default; }
+  button.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+  button.danger { border-color: #6e3630; color: #f85149; }
+
+  .bpm-box {
+    display: flex; align-items: center; background: #16191e; border: 1px solid var(--border);
+    border-radius: 6px; padding: 1px 3px;
+  }
+  .bpm-box button { padding: 3px 6px; border: none; background: transparent; }
+  .bpm-box input {
+    width: 38px; background: transparent; border: none; color: var(--text);
+    font-size: 0.82rem; font-weight: 700; text-align: center;
+  }
+
+  /* Collapsible Settings Drawer */
+  #settings-drawer {
+    display: none; background: #16191e; border-bottom: 1px solid var(--border);
+    padding: 10px 12px; gap: 8px; flex-wrap: wrap; font-size: 0.8rem;
+  }
+  #settings-drawer.open { display: flex; }
+  .field { display: flex; flex-direction: column; gap: 3px; flex: 1 1 135px; }
+  .field label { color: var(--muted); font-size: 0.72rem; }
+  .field input, .field select {
+    background: var(--panel); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 8px; border-radius: 5px; font-size: 0.82rem;
+  }
+  .drawer-actions { display: flex; gap: 6px; align-items: flex-end; flex-wrap: wrap; }
+
+  /* Chord & Scale Chips */
+  #chord-bar {
+    background: #16191e; border-bottom: 1px solid var(--border); padding: 6px 10px;
+    display: flex; gap: 6px; overflow-x: auto; white-space: nowrap;
+  }
+  .chip { padding: 4px 9px; font-size: 0.75rem; border-radius: 14px; display: inline-flex; align-items: center; }
+  .chip-auto { background: #1c242c; border-style: dashed; color: #adbac7; }
+  .chip-add { background: #1f6feb; border-color: #1f6feb; color: #fff; border-radius: 14px; font-size: 0.75rem; padding: 4px 9px; }
+  .chip-del { margin-left: 6px; color: #f85149; font-weight: bold; cursor: pointer; padding: 0 2px; }
+
+  /* Tablature Timeline */
+  #tab-container { flex: 1; overflow: auto; padding: 14px 12px; display: flex; align-items: center; }
+  .string-labels {
+    display: grid; padding-right: 8px; font-family: monospace; font-size: 0.85rem;
+    color: var(--muted); align-items: center; text-align: right; user-select: none;
+  }
+  .tab-grid { display: grid; grid-auto-flow: column; border-left: 2px solid var(--text); }
+  .cell {
+    width: 36px; height: 34px; display: flex; align-items: center; justify-content: center;
+    position: relative; font-family: monospace; font-size: 1rem; font-weight: bold; cursor: pointer;
+  }
+  .cell::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--border);
+  }
+  .cell span { position: relative; z-index: 1; background: var(--bg); padding: 0 4px; border-radius: 3px; }
+  .cell span.tie-mark { color: var(--accent); }
+  .cell.group-start { border-left: 1px dashed #484f58; }
+  .cell.bar-end { border-right: 2px solid var(--text); }
+  .cell.selected { background: rgba(56, 139, 253, 0.25); }
+  .cell.playing { background: rgba(240, 136, 62, 0.35); }
+
+  /* Touch Fretboard */
+  #fretboard-wrap { background: var(--panel); border-top: 1px solid var(--border); padding: 8px 0; overflow-x: auto; }
+  .fretboard { display: grid; grid-auto-flow: column; min-width: 860px; padding: 0 8px; }
+  .fret {
+    width: 54px; border-right: 2px solid #555e6b; border-bottom: 1px solid #30363d;
+    display: flex; align-items: center; justify-content: center; font-size: 0.8rem; cursor: pointer;
+  }
+  .fret[data-fret="0"] { width: 46px; border-right: 4px solid #adbac7; background: #16191e; }
+  .fret-badge {
+    width: 32px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    background: #252a32; color: var(--muted); font-weight: 600;
+  }
+  .fret.in-scale .fret-badge { background: var(--scale-note); color: #fff; }
+  .fret.is-root .fret-badge { background: var(--root-note); color: #fff; }
+
+  footer {
+    background: var(--panel); border-top: 1px solid var(--border); padding: 8px 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: wrap;
+  }
+  .nav-group { display: flex; gap: 5px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="meta" id="meta-summary"></div>
+  <div class="actions">
+    <button id="settings-btn">Setup</button>
+    <select id="timbre-select" title="Playback & MIDI Instrument"></select>
+    <div class="bpm-box">
+      <button id="bpm-down">&minus;</button>
+      <input id="bpm-input" type="number" min="30" max="300" value="126">
+      <button id="bpm-up">+</button>
+    </div>
+    <button id="play-btn" class="primary">Play</button>
+    <button id="midi-btn">.MID</button>
+  </div>
+</header>
+
+<div id="settings-drawer">
+  <div class="field">
+    <label>Instrument Preset</label>
+    <select id="inp-preset">
+      <option value="">-- Custom Tuning --</option>
+    </select>
+  </div>
+  <div class="field"><label>Instrument Name</label><input id="inp-inst" placeholder="e.g. Pandura / Low-G Uke"></div>
+  <div class="field"><label>Strings (Top &rarr; Bottom)</label><input id="inp-tuning" placeholder="A4 E4 C4 G3"></div>
+  <div class="field"><label>Scale Name</label><input id="inp-scale-name" placeholder="e.g. Hijaz Kar"></div>
+  <div class="field"><label>Scale Notes (Root first)</label><input id="inp-scale-notes" placeholder="A Bb C Db E F# G#"></div>
+  <div class="field"><label>Beat Grouping (8th notes)</label><input id="inp-meter" placeholder="3+3+3+3+3 or 2+2+2+2+2+2+3"></div>
+  <div class="field">
+    <label>BPM Beat Reference</label>
+    <select id="inp-beat-unit">
+      <option value="quarter">Quarter Note (♩)</option>
+      <option value="dotted-quarter">Dotted Quarter (♩. Compound)</option>
+      <option value="eighth">Eighth Note (♪)</option>
+    </select>
+  </div>
+  <div class="drawer-actions">
+    <button id="apply-settings-btn" class="primary">Apply</button>
+    <button id="save-scale-btn">+ Save Scale</button>
+    <button id="export-json-btn">Save .JSON</button>
+    <button id="import-json-btn">Load .JSON</button>
+    <button id="clear-all-btn">Clear Tab</button>
+    <button id="factory-reset-btn" class="danger">Factory Reset</button>
+    <input id="import-json-input" type="file" accept=".json,application/json" style="display:none;">
+  </div>
+  <div id="saved-scales-bar" style="width:100%; display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;"></div>
+</div>
+
+<div id="chord-bar"></div>
+
+<div id="tab-container">
+  <div class="string-labels" id="string-labels"></div>
+  <div id="tab-grid" class="tab-grid"></div>
+</div>
+
+<div id="fretboard-wrap">
+  <div id="fretboard" class="fretboard"></div>
+</div>
+
+<footer>
+  <div class="nav-group">
+    <button id="prev-btn">&larr;</button>
+    <button id="next-btn">&rarr;</button>
+    <button id="tie-btn">Tie (~)</button>
+    <button id="undo-btn">Undo</button>
+  </div>
+  <div class="nav-group">
+    <button id="clear-btn">Clear</button>
+    <button id="add-bar-btn">+Bar</button>
+    <button id="del-bar-btn" class="danger">-Bar</button>
+  </div>
+</footer>
+
+	<script src="./theory.js"></script>
+	<script src="./state.js"></script>
+	<script src="./midi.js"></script>
+	<script src="./audio.js"></script>
+	<script src="./ui.js"></script>
+
+	<script>
+	  if (!window.TabApp || !window.TabApp.ui) {
+		document.getElementById("meta-summary").innerHTML =
+		  "<strong style='color:#f0883e'>Scripts blocked by mobile file viewer.</strong> Open via <code>file:///sdcard/.../index.html</code> in your browser address bar so all 6 files can load.";
+	  }
+	</script>
+
+
+
+</body>
+</html>
