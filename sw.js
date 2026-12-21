@@ -1,4 +1,4 @@
-const CACHE_NAME = "tab-sketcher-v0.0.3";
+const CACHE_NAME = "tab-sketcher-v0.0.2-final";
 const ASSETS = [
   "./",
   "./index.html",

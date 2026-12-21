@@ -16,11 +16,19 @@ window.TabApp.theory = (() => {
   };
 
   const TIMBRES = {
-    nylon:    { label: "Nylon Pluck",       osc: "triangle", mult: 4.2, attack: 0.01,  gmProgram: 24 },
-    steel:    { label: "Steel / Acoustic",  osc: "sawtooth", mult: 5.5, attack: 0.008, gmProgram: 25 },
-    mandolin: { label: "Mandolin / Bright", osc: "square",   mult: 6.0, attack: 0.005, gmProgram: 26 },
-    bass:     { label: "Warm Bass",         osc: "triangle", mult: 2.2, attack: 0.015, gmProgram: 32 },
-    pad:      { label: "Bowed / Pad",       osc: "sawtooth", mult: 2.6, attack: 0.08,  gmProgram: 48 }
+    nylon:     { label: "Nylon Pluck",       osc: "triangle", mult: 4.2, attack: 0.01,  sustain: false, gmProgram: 24 },
+    steel:     { label: "Steel / Acoustic",  osc: "sawtooth", mult: 5.5, attack: 0.008, sustain: false, gmProgram: 25 },
+    mandolin:  { label: "Mandolin / Bright", osc: "square",   mult: 6.0, attack: 0.005, sustain: false, gmProgram: 26 },
+    oud:       { label: "Oud / Lute",        osc: "triangle", mult: 3.1, attack: 0.014, sustain: false, gmProgram: 105 },
+    sitar:     { label: "Sitar / Tambura",   osc: "sawtooth", mult: 7.2, attack: 0.012, sustain: true,  gmProgram: 104 },
+    bass:      { label: "Warm Bass",         osc: "triangle", mult: 2.2, attack: 0.015, sustain: true,  gmProgram: 32 },
+    cello:     { label: "Cello (Bowed)",     osc: "sawtooth", mult: 3.2, attack: 0.055, sustain: true,  gmProgram: 42 },
+    violin:    { label: "Violin / Fiddle",   osc: "sawtooth", mult: 4.8, attack: 0.06,  sustain: true,  gmProgram: 40 },
+    flute:     { label: "Flute / Ney",       osc: "sine",     mult: 3.0, attack: 0.045, sustain: true,  gmProgram: 73 },
+    accordion: { label: "Accordion / Reed",  osc: "square",   mult: 3.4, attack: 0.03,  sustain: true,  gmProgram: 21 },
+    epiano:    { label: "Electric Piano",    osc: "sine",     mult: 4.0, attack: 0.006, sustain: false, gmProgram: 4 },
+    marimba:   { label: "Marimba / Kalimba", osc: "sine",     mult: 2.5, attack: 0.004, sustain: false, gmProgram: 12 },
+    pad:       { label: "Bowed / Pad",       osc: "sawtooth", mult: 2.6, attack: 0.08,  sustain: true,  gmProgram: 48 }
   };
 
   const INSTRUMENT_PRESETS = [
